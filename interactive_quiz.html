@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Dev Basics — Interactive Quiz</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --accent:#4f46e5; --success:#10b981; --danger:#ef4444; --muted:#6b7280; --max-width:900px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:var(--bg); color:#0f172a; display:flex; align-items:center; justify-content:center; padding:20px}
+    .container{width:100%; max-width:var(--max-width);}
+    header{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px}
+    header h1{font-size:1.25rem; margin:0}
+    .card{background:var(--card); border-radius:12px; padding:20px; box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+
+    /* Landing */
+    #landing{display:block}
+    .hero{display:flex; gap:24px; align-items:center; flex-wrap:wrap}
+    .hero .copy{flex:1}
+    .hero p{color:var(--muted); margin-top:8px}
+    .btn{background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600}
+
+    /* Quiz */
+    #quiz{display:none; margin-top:16px}
+    .progress-wrap{height:14px; background:#e6e9f2; border-radius:999px; overflow:hidden; margin-bottom:16px}
+    .progress-bar{height:100%; width:0%; background:var(--accent); transition:width .4s ease}
+
+    .question{padding:16px; border-radius:10px; margin-bottom:12px; border:1px solid #eef2ff}
+    .q-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+    .choices{display:grid; grid-template-columns:1fr; gap:8px}
+    label.choice{display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:8px; cursor:pointer; transition:background .15s ease}
+    label.choice input{accent-color:var(--accent)}
+    .feedback{margin-top:8px; font-weight:600}
+    .small{font-size:.9rem; color:var(--muted)}
+
+    /* Result */
+    #result{display:none; margin-top:16px; text-align:center}
+    #result h2{margin:0 0 8px 0}
+
+    /* Responsive */
+    @media (max-width:640px){
+      .hero{flex-direction:column; align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Web Dev Basics Quiz</h1>
+      <div class="small">5 questions • Immediate feedback • jQuery powered</div>
+    </header>
+
+    <section id="landing" class="card">
+      <div class="hero">
+        <div class="copy">
+          <h2>Test your basic web development knowledge</h2>
+          <p>Instructions: You'll answer 5 multiple-choice questions. Click "Start Quiz" to begin. Each question has its own <strong>Submit Answer</strong> button and gives instant feedback. You cannot skip questions.</p>
+          <p class="small">Scoring: You'll see how many you got correct and a percentage score. A mapped score out of 40 is shown as well.</p>
+        </div>
+        <div>
+          <button id="startBtn" class="btn">Start Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="card" aria-live="polite">
+      <div class="progress-wrap" aria-hidden="false">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <!-- Questions container -->
+      <form id="quizForm">
+
+        <!-- QUESTION 1 -->
+        <section class="question" data-index="0">
+          <div class="q-header">
+            <div><strong>Question 1</strong></div>
+            <div class="small">HTML</div>
+          </div>
+          <div class="q-text">What does HTML stand for?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q0" value="A"> HyperText Markup Language</label>
+            <label class="choice"><input type="radio" name="q0" value="B"> Home Tool Markup Language</label>
+            <label class="choice"><input type="radio" name="q0" value="C"> Hyperlinks and Text Markup Language</label>
+            <label class="choice"><input type="radio" name="q0" value="D"> Hyperlinking Text Marking Language</label>
+          </div>
+          <button type="button" class="btn submitBtn" data-q="0">Submit Answer</button>
+          <div class="feedback" id="fb0" aria-live="polite"></div>
+        </section>
+
+        <!-- QUESTION 2 -->
+        <section class="question" data-index="1">
+          <div class="q-header">
+            <div><strong>Question 2</strong></div>
+            <div class="small">CSS</div>
+          </div>
+          <div class="q-text">Which CSS property controls the spacing between elements' content and their border?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q1" value="A"> margin</label>
+            <label class="choice"><input type="radio" name="q1" value="B"> padding</label>
+            <label class="choice"><input type="radio" name="q1" value="C"> border-spacing</label>
+            <label class="choice"><input type="radio" name="q1" value="D"> spacing</label>
+          </div>
+          <button type="button" class="btn submitBtn" data-q="1">Submit Answer</button>
+          <div class="feedback" id="fb1" aria-live="polite"></div>
+        </section>
+
+        <!-- QUESTION 3 -->
+        <section class="question" data-index="2">
+          <div class="q-header">
+            <div><strong>Question 3</strong></div>
+            <div class="small">JavaScript</div>
+          </div>
+          <div class="q-text">Which symbol is used for comments in JavaScript (single-line)?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q2" value="A"> HTML comment</label>
+            <label class="choice"><input type="radio" name="q2" value="B"> /* */</label>
+            <label class="choice"><input type="radio" name="q2" value="C"> //</label>
+            <label class="choice"><input type="radio" name="q2" value="D"> ##</label>
+          </div>
+          <button type="button" class="btn submitBtn" data-q="2">Submit Answer</button>
+          <div class="feedback" id="fb2" aria-live="polite"></div>
+        </section>
+
+        <!-- QUESTION 4 -->
+        <section class="question" data-index="3">
+          <div class="q-header">
+            <div><strong>Question 4</strong></div>
+            <div class="small">Accessibility</div>
+          </div>
+          <div class="q-text">Which attribute helps provide alternative text for images to assist screen readers?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q3" value="A"> title</label>
+            <label class="choice"><input type="radio" name="q3" value="B"> alt</label>
+            <label class="choice"><input type="radio" name="q3" value="C"> aria-label</label>
+            <label class="choice"><input type="radio" name="q3" value="D"> role</label>
+          </div>
+          <button type="button" class="btn submitBtn" data-q="3">Submit Answer</button>
+          <div class="feedback" id="fb3" aria-live="polite"></div>
+        </section>
+
+        <!-- QUESTION 5 -->
+        <section class="question" data-index="4">
+          <div class="q-header">
+            <div><strong>Question 5</strong></div>
+            <div class="small">jQuery</div>
+          </div>
+          <div class="q-text">Which jQuery method is used to run code when the DOM is fully loaded?</div>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="q4" value="A"> $(document).ready()</label>
+            <label class="choice"><input type="radio" name="q4" value="B"> $(window).load()</label>
+            <label class="choice"><input type="radio" name="q4" value="C"> $(document).load()</label>
+            <label class="choice"><input type="radio" name="q4" value="D"> $(document).start()</label>
+          </div>
+          <button type="button" class="btn submitBtn" data-q="4">Submit Answer</button>
+          <div class="feedback" id="fb4" aria-live="polite"></div>
+        </section>
+
+      </form>
+
+      <div id="result" class="card">
+        <h2 id="scoreText"></h2>
+        <p id="percentText" class="small"></p>
+        <button id="restartBtn" class="btn">Restart Quiz</button>
+      </div>
+    </section>
+
+    <footer style="margin-top:12px; text-align:center" class="small">Built with HTML, CSS, JavaScript & jQuery</footer>
+  </div>
+
+  <script>
+    $(function(){
+      const answers = ["A","B","C","B","A"]; // correct answers
+      let score = 0;
+      let answeredCount = 0;
+      const total = answers.length;
+
+      function updateProgress(){
+        const pct = Math.round((answeredCount/total)*100);
+        $('#progressBar').css('width', pct + '%');
+      }
+
+      $('#startBtn').on('click', function(){
+        $('#landing').hide();
+        $('#quiz').show();
+        $('html,body').scrollTop(0);
+        updateProgress();
+      });
+
+      $('.submitBtn').on('click', function(){
+        const qIndex = Number($(this).attr('data-q'));
+        const name = 'q'+qIndex;
+        const selected = $('#quizForm').find(`input[name="${name}"]:checked`).val();
+        const $fb = $('#fb'+qIndex);
+        const $question = $(this).closest('.question');
+
+        if(!selected){
+          alert('Please select an answer before submitting.');
+          return;
+        }
+
+        if($question.data('answered')){
+          $fb.text('You already answered this question.');
+          return;
+        }
+
+        // lock inputs
+        $question.data('answered', true);
+        $question.find('input').prop('disabled', true);
+        $(this).prop('disabled', true);
+
+        const correct = answers[qIndex];
+
+        if(selected === correct){
+          score++;
+          $fb.text('Correct!').css('color','var(--success)');
+          $question.animate({backgroundColor:'#ecfdf5'},300).delay(200).animate({backgroundColor:'#ffffff'},300);
+        } else {
+          $fb.text('Incorrect!').css('color','var(--danger)');
+          $question.animate({backgroundColor:'#fff1f2'},300).delay(200).animate({backgroundColor:'#ffffff'},300);
+        }
+
+        answeredCount++;
+        updateProgress();
+
+        if(answeredCount === total){
+          setTimeout(()=>{
+            $('#result').show();
+            $('#scoreText').text(`You scored ${score} out of ${total}.`);
+            const percent = Math.round((score/total)*100);
+            $('#percentText').text(`Percentage: ${percent}% — Equivalent score out of 40: ${Math.round((percent/100)*40)} / 40`);
+            $('html,body').animate({scrollTop: $('#result').offset().top - 20}, 400);
+          }, 400);
+        }
+      });
+
+      $('#restartBtn').on('click', function(){
+        score = 0;
+        answeredCount = 0;
+
+        $('#result').hide();
+        $('.feedback').text('');
+        $('.question').data('answered',false).find('input').prop('disabled',false).prop('checked',false);
+        $('.submitBtn').prop('disabled',false);
+
+        updateProgress();
+        $('html,body').animate({scrollTop: $('#quiz').offset().top - 20}, 300);
+      });
+
+      $('input[type=radio]').on('keydown', function(e){
+        if(e.key === 'Enter') e.preventDefault();
+      });
+    });
+  </script>
+</body>
+</html>
